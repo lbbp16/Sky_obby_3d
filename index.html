@@ -1,0 +1,356 @@
+<!-- ... existing code ... -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sky Obby 3D" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="Jogo de parkour 3D mobile Sky Obby 3D: Parkour Urbano com modo solo, salvamento automático e salas multiplayer por código." />
+  <link id="pwa-manifest-link" rel="manifest" href="manifest.json" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
+  <title>Sky Obby 3D: Parkour Urbano</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 com Fallback Automático de CDN -->
+  <script>
+    (function loadThreeWithFallback() {
+      const cdns = [
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+        'https://unpkg.com/three@0.128.0/build/three.min.js'
+      ];
+      window.__threeLoadFailed = false;
+      function tryNext(index) {
+        if (window.THREE) return;
+        if (index >= cdns.length) {
+          window.__threeLoadFailed = true;
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = cdns[index];
+        script.async = false;
+        script.onload = function () {
+          if (!window.THREE) tryNext(index + 1);
+        };
+        script.onerror = function () {
+          tryNext(index + 1);
+        };
+        document.head.appendChild(script);
+      }
+      tryNext(0);
+    })();
+  </script>
+  <!-- Google Fonts: Fredoka & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #38bdf8;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Permitir digitação normal nos campos de texto */
+    input {
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: auto;
+    }
+<!-- ... existing code ... -->
+    /* Botão Secundário de Dash Mobile */
+    #dash-btn {
+      position: fixed;
+      bottom: calc(134px + env(safe-area-inset-bottom));
+      right: calc(34px + env(safe-area-inset-right));
+      width: 66px;
+      height: 66px;
+<!-- ... existing code ... -->
+    /* Botão de Pulo Estilo Mobile Arcade */
+    #jump-btn {
+      position: fixed;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      right: calc(26px + env(safe-area-inset-right));
+      width: 94px;
+      height: 94px;
+<!-- ... existing code ... -->
+  <!-- HUD Superior -->
+  <div id="hud" class="hidden fixed top-0 left-0 right-0 z-30 p-2.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none" style="top: env(safe-area-inset-top);">
+    <!-- Painel de Progresso & Status -->
+<!-- ... existing code ... -->
+      <!-- Guia Compacto de Controles -->
+      <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold text-slate-600 bg-slate-100 p-2.5 rounded-xl border border-slate-200 mb-3">
+        <div>🕹️ Esq: Mover</div>
+        <div>🎥 Dir: Câmera</div>
+        <div>⬆️ Pulo Duplo + ⚡Dash</div>
+      </div>
+
+      <!-- Ações PWA / GitHub & App -->
+      <div class="flex items-center gap-2">
+        <button id="btn-install-pwa" type="button" class="hidden flex-1 py-2 px-3 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-game font-bold text-xs border border-sky-300 transition cursor-pointer">
+          📲 INSTALAR APP
+        </button>
+        <button id="btn-github-app-guide" type="button" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-game font-bold text-xs border border-slate-300 transition cursor-pointer">
+          🚀 GITHUB & APP (APK/PWA)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Guia GitHub Pages & Empacotamento Mobile -->
+  <div id="github-app-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 text-left shadow-2xl border-4 border-indigo-500 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 flex items-center gap-2">
+          <span>🚀</span>
+          <span>GitHub Pages & App Mobile</span>
+        </h2>
+        <button id="btn-close-guide" type="button" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold w-8 h-8 rounded-full flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-600 mb-3">
+        Este arquivo já gera ícones e PWA em tempo real para testes e previews, e traz a estrutura recomendada para publicar no <strong>GitHub Pages</strong> e gerar <strong>APK/AAB</strong>.
+      </p>
+
+      <div class="space-y-3 text-xs text-slate-700">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <div class="font-bold text-slate-900 mb-1">1. Publicar no GitHub Pages</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Crie um repositório público no GitHub e envie este arquivo renomeado para <code class="bg-slate-200 px-1 rounded">index.html</code> (junto com <code class="bg-slate-200 px-1 rounded">manifest.json</code> e <code class="bg-slate-200 px-1 rounded">sw.js</code> se desejar arquivos estáticos separados).</li>
+            <li>Vá em <strong>Settings &gt; Pages</strong>, escolha a branch <strong>main</strong> e pasta <strong>/ (root)</strong>.</li>
+            <li>Acesse a URL <code class="bg-slate-200 px-1 rounded">https://seu-usuario.github.io/seu-repo/</code> no celular.</li>
+          </ul>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3">
+          <div class="font-bold text-indigo-950 mb-1">2. Instalar como PWA ou Gerar APK / AAB</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong>Instalar na Tela Inicial:</strong> No Chrome/Edge (Android) ou Safari (iOS), toque em <em>Instalar aplicativo</em> ou <em>Adicionar à Tela de Início</em>.</li>
+            <li><strong>PWABuilder (Rápido):</strong> Cole a URL do GitHub Pages no PWABuilder para baixar o pacote Android (APK/AAB).</li>
+            <li><strong>Capacitor (Nativo):</strong> Coloque o HTML em <code class="bg-indigo-100 px-1 rounded">www/index.html</code> e rode:</li>
+          </ul>
+          <pre class="mt-1.5 bg-slate-900 text-emerald-300 p-2.5 rounded-xl text-[11px] overflow-x-auto select-text">npm init -y && npm install @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "Sky Obby 3D" "com.exemplo.skyobby3d" --web-dir=www
+npx cap add android
+npx cap open android</pre>
+        </div>
+      </div>
+
+      <button id="btn-ok-guide" type="button" class="btn-3d mt-4 w-full py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-game font-bold text-sm border-b-4 border-indigo-800 cursor-pointer">
+        ENTENDI, VOLTAR AO JOGO
+      </button>
+    </div>
+  </div>
+
+  <!-- Tela de Vitória -->
+<!-- ... existing code ... -->
+        if (typeof window.THREE === 'undefined') {
+          if (window.__threeLoadFailed) {
+            showLobbyError('Sem conexão para carregar o Three.js (CDN indisponível). Verifique sua internet e tente novamente.');
+          } else {
+            showLobbyError('Carregando motor 3D... aguarde 1 segundo e clique novamente.');
+          }
+          return false;
+        }
+<!-- ... existing code ... -->
+        document.getElementById('btn-replay-level')?.addEventListener('click', () => {
+          sfx.init();
+          state.won = false;
+          state.falls = 0;
+          state.elapsedTime = 0;
+          state.camera.yaw = Math.PI;
+          state.camera.pitch = 0.35;
+          document.getElementById('victory-screen').classList.add('hidden');
+          buildLevel(state.level);
+          saveSoloProgress();
+        });
+
+        // Modal GitHub & App
+        const guideModal = document.getElementById('github-app-modal');
+        document.getElementById('btn-github-app-guide')?.addEventListener('click', () => {
+          guideModal?.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-guide')?.addEventListener('click', () => {
+          guideModal?.classList.add('hidden');
+        });
+        document.getElementById('btn-ok-guide')?.addEventListener('click', () => {
+          guideModal?.classList.add('hidden');
+        });
+        guideModal?.addEventListener('click', (e) => {
+          if (e.target === guideModal) guideModal.classList.add('hidden');
+        });
+      }
+
+      /**
+       * ============================================================================
+       * 12B. PWA, ÍCONES DINÂMICOS E SERVICE WORKER SEGURO
+       * ============================================================================
+       */
+      let deferredInstallPrompt = null;
+
+      function generateAppIconDataUrl(size) {
+        try {
+          const c = document.createElement('canvas');
+          c.width = size;
+          c.height = size;
+          const ctx = c.getContext('2d');
+          const grad = ctx.createLinearGradient(0, 0, size, size);
+          grad.addColorStop(0, '#0ea5e9');
+          grad.addColorStop(1, '#4f46e5');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(0, 0, size, size, size * 0.22);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.round(size * 0.5)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🏃', size * 0.5, size * 0.54);
+          return c.toDataURL('image/png');
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function setupPWAAndServiceWorker() {
+        const icon192 = generateAppIconDataUrl(192);
+        const icon512 = generateAppIconDataUrl(512);
+        const appleIcon = document.getElementById('apple-touch-icon-link');
+        if (appleIcon && icon192) appleIcon.href = icon192;
+
+        // Manifest dinâmico seguro (funciona em preview, file:// e HTTPS)
+        try {
+          const manifestObj = {
+            name: 'Sky Obby 3D: Parkour Urbano',
+            short_name: 'Sky Obby 3D',
+            start_url: './',
+            scope: './',
+            display: 'standalone',
+            orientation: 'any',
+            background_color: '#0284c7',
+            theme_color: '#0284c7',
+            icons: [
+              ...(icon192 ? [{ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }] : []),
+              ...(icon512 ? [{ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] : [])
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.getElementById('pwa-manifest-link');
+          if (manifestLink) manifestLink.href = manifestUrl;
+        } catch (e) {}
+
+        // Registro de Service Worker em contextos seguros com fallback Blob
+        if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          const swCode = `
+            const CACHE_NAME = 'sky-obby-3d-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          try {
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          } catch (e) {}
+        }
+
+        const installBtn = document.getElementById('btn-install-pwa');
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        installBtn?.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice.catch(() => {});
+          deferredInstallPrompt = null;
+          installBtn.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          if (installBtn) installBtn.classList.add('hidden');
+          showToast('📲 App instalado na tela inicial!');
+        });
+      }
+
+      /**
+       * ============================================================================
+       * 13. LOOP PRINCIPAL DE ANIMAÇÃO (REQUESTANIMATIONFRAME)
+       * ============================================================================
+       */
+      let lastFrameTime = performance.now();
+
+      function gameLoop(now) {
+        animationFrameId = requestAnimationFrame(gameLoop);
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        if (state.started && isEngineInitialized) {
+          if (!state.won) {
+            state.elapsedTime += dt;
+            updateHUD();
+          }
+          updatePlatforms(dt);
+          updatePlayerPhysics(dt);
+          updateRemotePlayers(dt);
+          updateParticles(dt);
+          updateCamera(dt);
+          renderer.render(scene, camera);
+        }
+      }
+
+      // Inicialização segura ao carregar o DOM
+      function bootstrap() {
+        setupPWAAndServiceWorker();
+        setupControls();
+        bindUIEvents();
+        // Pré-aquece a cena 3D em segundo plano para resposta instantânea ao clicar
+        ensureThreeEngine();
+        if (renderer && scene && camera) {
+          buildLevel(1);
+          renderer.render(scene, camera);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrap);
+      } else {
+        bootstrap();
+      }
+    })();
+  </script>
+</body>
+</html>
